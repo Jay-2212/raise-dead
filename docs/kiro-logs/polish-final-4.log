@@ -1,0 +1,47 @@
+[tool] Running: cd /workspace/raise-dead && python3 - <<'EOF' import re p='scripts/qa-polish.mjs' s=open(p).read() s=s.replace("const results = []; const logs = [];","""const REMOTE = !/^https?:\\/\\/(127...
+[tool] status: Completed
+[tool] Running: cd /workspace/raise-dead && export LD_LIBRARY_PATH=/tmp/libs/root/usr/lib/aarch64-linux-gnu CHROME=/workspace/kirohome/.cache/ms-playwright/chromium_headless_shell-1194/chrome-linux/headle...
+[tool] status: Completed
+[tool] Running: cd /workspace/raise-dead && export LD_LIBRARY_PATH=/tmp/libs/root/usr/lib/aarch64-linux-gnu; cat > /tmp/diag.mjs <<'EOF' import { chromium } from 'playwright-core'; const b = await chromiu...
+[tool] status: Completed
+[tool] Running: env | grep -i -E "^(https?|no|all)_proxy=" | sed -E 's#//[^@/]*@#//<redacted>@#'
+[tool] status: Completed
+[tool] Running: cd /workspace/raise-dead && rm scripts/_diag.mjs && python3 - <<'EOF' p='scripts/qa-polish.mjs' s=open(p).read() s=s.replace("const b = await chromium.launch({","""// Remote runs from a sa...
+[tool] status: Completed
+[tool] Running: cd /workspace/raise-dead && cat > scripts/_diag.mjs <<'EOF' import { chromium } from 'playwright-core'; const u = new URL(process.env.HTTPS_PROXY); const b = await chromium.launch({ execut...
+[tool] status: Completed
+[tool] Running: cd /workspace/raise-dead && rm scripts/_diag.mjs && python3 - <<'EOF' p='scripts/qa-polish.mjs' s=open(p).read() s=s.replace("check(`${label}: real /api/feed returns Hacker News items`, n ...
+[tool] status: Completed
+[tool] Running: cd /workspace/raise-dead && sed -i "s/const q = s => pg.locator(s);/const q = (s, o) => pg.locator(s, o);/" scripts/qa-polish.mjs && export LD_LIBRARY_PATH=/tmp/libs/root/usr/lib/aarch64-l...
+[tool] status: Completed
+[tool] Running: cd /workspace/raise-dead && (nohup setsid npx vite preview --port 4173 --host 127.0.0.1 >/tmp/preview.log 2>&1 &); sleep 4; export LD_LIBRARY_PATH=/tmp/libs/root/usr/lib/aarch64-linux-gnu ...
+[tool] status: Completed
+The deployed preview `https://d260bd77.raise-dead.pages.dev` passes every check at both viewport sizes. I changed only `scripts/qa-polish.mjs`, and nothing is committed or deployed.
+
+**Why it failed against the remote URL**
+- The "waiting for fonts" screenshot timeout was not a font problem. Chromium ignores the sandbox's `HTTPS_PROXY`, so the remote page never loaded (`ERR_TUNNEL_CONNECTION_FAILED`, 407). The script now passes the proxy to Playwright for non-localhost URLs.
+- Screenshots are now best-effort: 8 s timeout, animations disabled, and a failure is logged without failing the run. The functional checks always run.
+- A real bug in the script: the `q()` helper dropped its `hasText` filter, so "click Hacker News" had actually clicked "Starred items". Fixed.
+- Against a remote URL the script no longer mocks `/api/feed`. It now checks that Hacker News returns real items and that `127.0.0.1` is blocked.
+
+**Results against the preview URL**
+
+| Check | Desktop 1280×720 | Phone 390×844 |
+|---|---|---|
+| Game loads, one press enters | PASS | PASS |
+| Canvas fits after rotating | PASS | PASS |
+| Ritual opens the Reader overlay | PASS | PASS |
+| Reader shows ≥3 feeds, Gazette lists 4 items | PASS | PASS |
+| Real `/api/feed` returns Hacker News items (20) | PASS | PASS |
+| Real `/api/feed` blocks `127.0.0.1` | PASS | PASS |
+| Article HTML sanitised (script and `onerror` stripped) | PASS | PASS |
+| Star persists | PASS | PASS |
+| Esc closes Reader | PASS | PASS |
+| Ritual opens Clicky, Esc closes it | PASS | PASS |
+| Console errors | 1 (expected) | 1 (expected) |
+
+The one console error on each run is the 400 from the deliberate `127.0.0.1` request. There were no other errors or warnings.
+
+- **Headers:** the real `/api/feed` response has `content-type: application/json; charset=utf-8` and `content-security-policy: default-src 'none'; sandbox`. It also has `cache-control: public, max-age=600`, which is correct for a query-less URL.
+- **Local re-run:** the localhost run with the updated script also passes all 26 checks.
+- **Not run in remote mode:** the add-feed and remove-feed checks are skipped there so the run doesn't pollute real quota or state. Local mode still covers them with mocks.
