@@ -11,7 +11,6 @@ export interface JoystickForce {
   forceY: number;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 interface RexJoystick extends JoystickForce {
   destroy(): void;
   radius?: number;

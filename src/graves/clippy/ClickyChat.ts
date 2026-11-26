@@ -455,7 +455,7 @@ export class ClickyChat {
     }
   }
 
-  private showOptions(options: Array<{ label: string; next: string }>, isEnd: boolean): void {
+  private showOptions(options: Array<{ label: string; next: string }>, _isEnd: boolean): void {
     if (!this.optionsEl) return;
     this.optionsEl.innerHTML = '';
 

@@ -1,0 +1,43 @@
+[tool] Running: cd /workspace/raise-dead && ls docs/kiro-logs; fuser -k 4173/tcp 2>&1 | head -2; true
+[tool] status: Completed
+The log file wasn't written. I'll write it now and stop the preview server by port.
+[tool] Creating polish-final.md
+[tool] Running: cd /workspace/raise-dead && (ss -ltnp 2>/dev/null | grep 4173 | grep -o 'pid=[0-9]*' | cut -d= -f2 | xargs -r kill) ; for c in typecheck typecheck:functions lint build; do npm run $c >/tmp...
+[tool] status: Completed
+[tool] status: Completed
+The Google Reader grave now works, `npm run lint` runs, and phone-sized graves are bigger. Typecheck, functions typecheck, lint and build all pass, and nothing is committed. One gap: the new `/api/feed` endpoint is untested as deployed.
+
+**What players will see**
+- **Google Reader grave:** press F and the ritual now raises a three-pane reader with Starred items, All items and subscriptions. You can star articles, mark them read, add or remove feeds, and the state survives a reload. It starts with an offline "Graveyard Gazette" feed plus Hacker News, BBC, NASA, xkcd and Hackaday.
+- **Phones:** below 640 px wide, every grave overlay gets a slimmer frame and header. On a 390 px screen the content area grew from about 300×330 to 360×600 px. The reader switches to one pane at a time with back buttons.
+
+**Bugs fixed**
+- `npm run lint` never worked because ESLint wasn't installed and there was no config. I added an ESLint 9 config, fixed the 2 real errors and cleaned up unused variables.
+- The Google Reader grave was decorative because its data entry had `resurrectable: false`.
+- I found no other console errors, resize problems or loading flashes in the headless runs, so I made no other loading changes.
+
+**Google Reader status**
+- All 29 tasks in `.kiro/specs/google-reader-grave/tasks.md` are ticked, with deviations noted there.
+- The feed endpoint is a new Pages Function, `functions/api/feed.ts`. It blocks private and internal addresses, re-checks redirects, and caps time (8 s), size (2 MB) and use (60 uncached loads per IP per day). It uses the existing D1 quota table, so there is no migration.
+- I replaced feedsmith with a small parser in the function, and the edge cache replaces KV.
+- "Killed by Google" has no RSS feed, so Hackaday replaced it.
+- Feed HTML goes through DOMPurify, which is a new dependency. Remote images show as `[image omitted]` because the site's content security policy only allows same-origin images.
+- `/api/feed` itself has not run as deployed. Pages Functions don't run under `vite preview`, so the browser test mocked it. I ran the parser and URL guard in node against the five live feeds, and the guard rejected private, localhost, file and non-80/443 URLs.
+
+**Checks**
+
+| Check | Result |
+|---|---|
+| `npm run typecheck` | clean |
+| `npm run typecheck:functions` | clean |
+| `npm run lint` | 0 errors, 10 `any` warnings left |
+| `npm run build` | clean, with the existing Phaser chunk-size notice |
+
+In headless Chromium (`scripts/qa-polish.mjs`) at 1280×720 and 390×844 touch, all 26 checks passed. That covers one-press entry, rotating the viewport, the ritual opening and closing for Reader and Clicky, and the reader features (sanitising, star, add, remove, blocked-URL error). The only console error was the 400 from the blocked-URL test.
+
+**Left for you**
+- polish-pass task 11 (commit, push, deploy, verify live) is still open.
+- Please try `/api/feed` once after deploying.
+- Dependency changes in `package.json` and the lockfile need committing: `dompurify`, ESLint with its plugins, and `playwright-core`.
+- I updated CREDITS in both copies, README, `product.md` and both task lists.
+- The session log is `docs/kiro-logs/polish-final.md`.

@@ -1,0 +1,36 @@
+[tool] Running: cd /workspace/raise-dead && cat docs/kiro-logs/feed-meta-review.md
+[tool] status: Completed
+[tool] Running: cd /workspace/raise-dead && sed -n 60,82p functions/api/clicky/_lib.ts; ls functions; ls scripts | head -3; grep -n "test" package.json
+[tool] status: Completed
+[tool] Running: cd /workspace/raise-dead && cat > functions/api/_feedGuard.ts <<'EOF' /** * SSRF guard for /api/feed. Pure functions, no imports, so `scripts/test-feed-guard.mjs` can run them in node. * L...
+[tool] status: Completed
+Now rewrite `fetchLimited` and the handler section.
+[tool] Running: cd /workspace/raise-dead && python3 - <<'EOF' p='functions/api/feed.ts' s=open(p).read() a=s.index("async function fetchLimited") b=s.index("const ENT:") new='''/** One overall deadline co...
+[tool] status: Completed
+[tool] Running: cd /workspace/raise-dead && cat > scripts/test-feed-guard.mjs <<'EOF' // Run: node scripts/test-feed-guard.mjs (Node >= 22.18 strips TS types natively) import assert from 'node:assert/stri...
+[tool] status: Completed
+[tool] Running: cd /workspace/raise-dead && cat >> docs/kiro-logs/feed-meta-review.md <<'EOF' ## Kiro response (2026-11-26) Cloudflare Workers/Pages Functions run on Cloudflare's edge and cannot open conn...
+[tool] status: Completed
+[tool] Running: ss -ltnp 2>/dev/null | grep 4173 | grep -o 'pid=[0-9]*' | cut -d= -f2 | xargs -r kill; echo ok
+[tool] status: Completed
+I hardened `functions/api/feed.ts` against the review, and typecheck, functions typecheck, lint (0 errors, 10 existing `any` warnings), build and `scripts/qa-polish.mjs` (all PASS) are clean. Nothing is committed. The deployed `/api/feed` is still untested, because Pages Functions don't run under `vite preview` and the QA run mocks the endpoint.
+
+**Hardening**
+- **IPv6 and numeric hosts:** the new guard is `functions/api/_feedGuard.ts`. It rejects any host containing `:`, any host not made of `[a-z0-9.-]`, any host whose labels are all decimal, hex or octal, and any host with a numeric last label.
+- **DNS check:** a DNS-over-HTTPS lookup (A and AAAA, `application/dns-json`, 3 s) runs on the first URL and on every redirect hop.
+  - **Rejected ranges:**
+    - IPv4: private, loopback, link-local, CGNAT, reserved and test ranges.
+    - IPv6: `::`, `::1`, mapped, ULA, link-local, multicast, NAT64, 6to4, Teredo and documentation ranges.
+  - **Failure behaviour:** the check fails closed on any DNS error or empty answer. In a live lookup, `127.0.0.1.nip.io` was rejected and `hnrss.org` was allowed.
+- **Limits:** one 8 s deadline now covers DNS, hops and the body read. The body cap dropped from 2 MB to 1 MB, redirects are capped at 3, and a non-XML content type is refused before the body is read. The per-IP rate limit is unchanged.
+- **Responses:** replies are always JSON with `charset=utf-8`, `nosniff` and `Content-Security-Policy: default-src 'none'; sandbox`, never HTML. Feed item bodies still go through DOMPurify on the client (the only sink is `GoogleReader.renderArticle`), and the Gazette's script and `onerror` probe is still stripped in QA.
+- **Cache and errors:** URLs with a query string skip the shared edge cache and are served `private`. Cache failures no longer cause a 500. Upstream, redirect and later-hop DNS failures now all return `fetch_failed` (502).
+
+**Review verdicts** (full table in `docs/kiro-logs/feed-meta-review.md` under `## Kiro response`)
+- **Accepted:** points 1, 2, 6 and 8.
+- **Partly accepted:** points 3, 5, 7, 9 and 10. The hex and octal IP forms were already normalised by `URL`, but I tightened the check anyway.
+- **Not a server bug:** point 4, raw HTML in the JSON `body`. This is by design and the client sanitises it.
+- **Rejected:** an HMAC for the IP key (`getIpKey` already hashes with a secret salt), moving the quota increment to after success (it would let failures be hammered for free), and a KV sliding window (extra binding).
+- **Residual risk:** DoH and the runtime's own resolver could disagree (rebinding). The review file notes this, and that Cloudflare Workers also cannot reach private networks.
+
+**Tests:** `node scripts/test-feed-guard.mjs` passes. It covers URL shapes, IPv4 and IPv6 ranges, the DoH logic with stubs, and two live lookups when online.

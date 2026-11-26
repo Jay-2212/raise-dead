@@ -14,3 +14,5 @@
       mapPainter draws it with a light grade + vignette (painted map = fallback), plated labels,
       outlined markers. Headless check: one Enter enters; minimap + full map screenshots; fast travel.
 - [ ] 11. Kiro K12: apply patch, build, commit; push; deploy; verify live.
+- [x] 12. Final quality pass: ESLint flat config added (`npm run lint` was failing, eslint was not installed), lint errors fixed, phone-sized grave overlay, Google Reader grave, headless QA script `scripts/qa-polish.mjs`. See `docs/kiro-logs/polish-final.md`.
+- [ ] 11. (still open, orchestrator) commit, push, deploy and verify live.

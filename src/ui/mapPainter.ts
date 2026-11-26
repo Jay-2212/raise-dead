@@ -198,7 +198,7 @@ function srcSize(img: CanvasImageSource): { w: number; h: number } {
 function paintBaked(ctx: Ctx, w: number, h: number, dpr: number, base: CanvasImageSource): boolean {
   const { w: bw, h: bh } = srcSize(base);
   if (!bw || !bh) return false;
-  const tw = Math.round(w * dpr), th = Math.round(h * dpr);
+  const tw = Math.round(w * dpr);
   let src: CanvasImageSource = base;
   let cw = bw, ch = bh;
   try {

@@ -64,14 +64,16 @@ export class GraveOverlay {
     const baseUrl = import.meta.env.BASE_URL;
     // N4: big games (Doom) take the whole screen
     const fullBleed = !!(grave as { game_fullscreen?: boolean }).game_fullscreen;
+    // Phones: slimmer frame and padding so the tribute gets most of the screen.
+    const small = window.innerWidth < 640 && !fullBleed;
     panel.style.cssText = `
       position: relative;
-      width: ${fullBleed ? '100vw' : 'min(92vw, 960px)'};
-      height: ${fullBleed ? '100vh' : 'min(86vh, 600px)'};
+      width: ${fullBleed ? '100vw' : small ? '98vw' : 'min(92vw, 960px)'};
+      height: ${fullBleed ? '100vh' : small ? '92vh' : 'min(86vh, 600px)'};
       background: none;
       border-image: ${fullBleed ? 'none' : `url('${baseUrl}assets/images/ui/frame_panel.png') 60 64 60 64 fill`};
       border-style: solid;
-      border-width: ${fullBleed ? '0' : '60px 64px'};
+      border-width: ${fullBleed ? '0' : small ? '30px 28px' : '60px 64px'};
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -93,7 +95,7 @@ export class GraveOverlay {
       flex-direction: column;
       align-items: center;
       justify-content: flex-start;
-      padding: ${(grave as { game_fullscreen?: boolean }).game_fullscreen ? '0' : '24px 32px'};
+      padding: ${(grave as { game_fullscreen?: boolean }).game_fullscreen ? '0' : small ? '8px 6px' : '24px 32px'};
       overflow: hidden;
     `;
 
@@ -158,9 +160,9 @@ export class GraveOverlay {
       color: #c9b98a;
       background: transparent;
       border: 2px solid #c9b98a;
-      padding: 10px 28px;
+      padding: ${window.innerWidth < 640 ? '6px 18px' : '10px 28px'};
       cursor: pointer;
-      margin-top: 8px;
+      margin-top: ${window.innerWidth < 640 ? 4 : 8}px;
       transition: color 0.2s, border-color 0.2s;
       touch-action: manipulation;
     `;
@@ -256,8 +258,8 @@ export class GraveOverlay {
       headerRow.style.cssText = `
         display: flex;
         align-items: center;
-        gap: 16px;
-        margin-bottom: 16px;
+        gap: ${window.innerWidth < 640 ? 8 : 16}px;
+        margin-bottom: ${window.innerWidth < 640 ? 6 : 16}px;
         width: 100%;
       `;
 
@@ -275,7 +277,7 @@ export class GraveOverlay {
       if (medalMap[grave.id]) {
         const med = document.createElement('img');
         med.src = medalMap[grave.id];
-        med.style.cssText = 'width: 48px; height: 48px; image-rendering: pixelated; flex-shrink: 0;';
+        med.style.cssText = `width: ${window.innerWidth < 640 ? 32 : 48}px; height: ${window.innerWidth < 640 ? 32 : 48}px; image-rendering: pixelated; flex-shrink: 0;`;
         headerRow.appendChild(med);
       }
 
@@ -292,7 +294,7 @@ export class GraveOverlay {
       title.textContent = `${grave.name} has risen`;
       title.style.cssText = `
         font-family: 'Cinzel', serif;
-        font-size: 1.4rem;
+        font-size: ${window.innerWidth < 640 ? '1rem' : '1.4rem'};
         color: #d9f2ee;
         text-align: left;
         margin: 0;

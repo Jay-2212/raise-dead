@@ -79,6 +79,7 @@ export async function sendChat(
         content: (msg.content || '')
           .normalize('NFC')
           .substring(0, 300)
+          // eslint-disable-next-line no-control-regex -- strip control chars on purpose
           .replace(/[\u0000-\u001f\u007f]/g, '')
           .trim(),
       }));

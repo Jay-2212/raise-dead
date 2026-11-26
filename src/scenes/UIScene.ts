@@ -263,7 +263,6 @@ export class UIScene extends Phaser.Scene {
 
     const PANEL_W = 500; // P1-6: Widened from 440 to 500
     const PANEL_H = 200; // Will be updated dynamically
-    const PADDING = 64;  // Bottom padding/border
     const PADDING_TOP = 60; // Top padding inside frame
     const PADDING_SIDE = 64; // Side padding inside frame
 
@@ -366,7 +365,6 @@ export class UIScene extends Phaser.Scene {
     const PADDING_BOTTOM = 64;
     const contentX = -PANEL_W / 2 + PADDING_SIDE;
     const contentY = PADDING_TOP;
-    const contentW = PANEL_W - 2 * PADDING_SIDE;
 
     if (grave.resurrectable) {
       medallion.setVisible(true);
@@ -432,7 +430,6 @@ export class UIScene extends Phaser.Scene {
 
     const PANEL_W = 500;
     const PANEL_H = 200;
-    const PADDING = 64;
     const PADDING_TOP = 60;
     const PADDING_SIDE = 64;
 

@@ -28,6 +28,7 @@ More in [`docs/screenshots/`](docs/screenshots).
 |---|---|---|
 | **Clicky the Paperclip** | A retired 1997 helper, startled to be alive, chatting with you | Meta **Muse Spark** streamed live (typed questions) + a Muse-written 33-node branching tree (tap answers, zero API calls) |
 | **Unmarked Grave** | Type *any* dead app or game (Contra, Neopets, MSN…) and a playable 60-second tribute rises | Meta **Muse Spark** writes a complete HTML game on the fly; cached in D1 so each name is generated once |
+| **Google Reader** | A small three-pane feed reader: starred items, read state, add or remove feeds, a bundled offline Gazette | Original UI (`src/graves/google-reader/`); feeds fetched through `functions/api/feed.ts`; HTML sanitised with DOMPurify (Apache-2.0) |
 | **Road Rash** | A playable tribute | Written by Muse Spark, reviewed, shipped as a static page (`games/muse/road-rash.html`) |
 | **Winamp** | *Danse Macabre*, a four-lane rhythm game (`games/rhythm/`) | Original code; music "Danse Macabre" by Kevin MacLeod (CC BY 4.0) |
 | **DOOM (1993)** | The real engine running Freedoom Phase 1 (`games/doom/`) | Chocolate Doom (GPL-2) via [cloudflare/doom-wasm](https://github.com/cloudflare/doom-wasm) + Freedoom (BSD-3); no id Software game data |

@@ -78,7 +78,7 @@
     "category": "service",
     "epitaph": "Unread: 1,000+. Forever.",
     "cause_of_death": "Google closed it, citing falling use, and told readers to export.",
-    "resurrectable": false,
+    "resurrectable": true,
     "source_url": "https://en.wikipedia.org/wiki/Google_Reader",
     "sort_priority": 2,
     "verified": true,

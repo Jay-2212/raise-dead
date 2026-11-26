@@ -197,7 +197,7 @@ export class AudioManager {
 
   /** Resume any ambient loops that stopped on iOS when tab/app regains focus */
   resumeLoopsIfNeeded(): void {
-    this.ambientLoops.forEach((sound, key) => {
+    this.ambientLoops.forEach((sound) => {
       // P2-19: Restart loop if it's not playing
       if (sound && !sound.isPlaying) {
         sound.play();

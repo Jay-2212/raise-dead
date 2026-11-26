@@ -17,6 +17,9 @@ Every third-party asset or code used in Raise Dead, with source, author and lice
 | phaser3-rex-plugins | 1.80.20 | Rex Rainbow | MIT | Virtual joystick plugin |
 | Vite | ^6.3.1 | Vite contributors | MIT | Build tool (dev only) |
 | TypeScript | ~5.7 | Microsoft | Apache-2.0 | Language (dev only) |
+| DOMPurify | 3.x | Cure53 | Apache-2.0 (dual MPL-2.0) | Sanitises feed HTML in the Google Reader grave |
+| ESLint, typescript-eslint, playwright-core | 9 / 8 / latest | OpenJS Foundation, typescript-eslint, Microsoft | MIT / MIT / Apache-2.0 | Lint and headless QA (dev only) |
+| Google Reader grave feed reader | — | Raise Dead team | MIT (project original) | `functions/api/feed.ts` has its own small RSS/Atom parser, so feedsmith is not used. The Graveyard Gazette feed text is original. |
 | Clicky preset dialogue | — | Raise Dead team (Meta Muse Spark) | CC0 1.0 (project original) | 33-node conversation tree written with Meta Muse Spark (muse-spark-1.3-contributor) from a hand-authored outline, edited and stored in `public/data/clicky-presets.json` |
 
 ## Images (assets/images/vendor/)

@@ -91,7 +91,7 @@ export class CreditsScene extends Phaser.Scene {
   }
 
   private async fetchCredits(): Promise<void> {
-    const { width, height } = this.scale;
+    const { width } = this.scale;
     try {
       const creditsUrl = `${import.meta.env.BASE_URL}CREDITS.md`;
       const res = await fetch(creditsUrl);
@@ -159,7 +159,7 @@ export class CreditsScene extends Phaser.Scene {
       processed = processed.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '$1 — $2');
 
       // Strip markdown formatting
-      processed = processed.replace(/\*\*([^\*]+)\*\*/g, '$1'); // bold
+      processed = processed.replace(/\*\*([^*]+)\*\*/g, '$1'); // bold
       processed = processed.replace(/`([^`]+)`/g, '$1'); // code
       processed = processed.replace(/^#+\s/g, ''); // strip leading # characters (headings)
       processed = processed.replace(/\| /g, ''); // table delimiters
